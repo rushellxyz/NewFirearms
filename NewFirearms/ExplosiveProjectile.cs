@@ -105,7 +105,9 @@ namespace NewFirearms
                     ShootManager.ApplyAdditionalStun(ammo, hit.collider);
                     if (hit.collider.TryGetComponent<FirearmCourseTarget>(out var target))
                         target.Hit(shooter, Mathf.Max(ammo.structureDamage, ammo.animalDamage));
-                    WorldGeneration.CreateExplosion(ammo.explosionParams.AtPosition(hit.point));
+                    // lab escape bans explosives
+                    if (WorldGeneration.world.biomeDepth != 11)
+                        WorldGeneration.CreateExplosion(ammo.explosionParams.AtPosition(hit.point));
                     Finish();
                 }
                 return;
