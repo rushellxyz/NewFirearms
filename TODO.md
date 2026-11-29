@@ -14,3 +14,6 @@ TODO List - Agents stay away unless stated otherwise
  - Clients cant load magazines from ground?
  - When cant combine mag and gun because, e.g. gun already have a mag
  - Auto download guns pack from host, i want it to nativly transfer class and stay only in ram
+ - Fix makeshift rifle name/desc
+ - Fix makeshift rifle action
+ - Add FAMAS grab trigger

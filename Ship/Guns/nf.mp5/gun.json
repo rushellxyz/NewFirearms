@@ -184,6 +184,10 @@
         "fitMainSprite": true,
         "roundHeight": 2.5,
         "backLayerPath": "uiBackLayer",
+        "grabTrigger": "uiGrabTrigger",
+        "grabType": "Curved",
+        "grabHandXPosition": 0.005,
+        "grabHandYPosition": 0.07,
     }
 
 }

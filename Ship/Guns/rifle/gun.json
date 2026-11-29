@@ -142,5 +142,9 @@
         "chargingHandle": true,
         "blockSlideWithEmptyMagazine": true,
         "roundHeight": 2.5,
+        "grabTrigger": "uiGrabTrigger",
+        "grabType": "Curved",
+        "grabHandXPosition": 0.01,
+        "grabHandYPosition": 0.06,
     }
 }

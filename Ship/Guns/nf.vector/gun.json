@@ -186,6 +186,8 @@
         "grabType": "Vertical",
         "roundHeight": 2.5,
         "backLayerPath": "uiBackLayer",
+        "grabHandXPosition": -0.01,
+        "grabHandYPosition": 0.05,
     }
 
 }

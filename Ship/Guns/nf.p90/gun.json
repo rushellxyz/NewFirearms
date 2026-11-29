@@ -185,5 +185,9 @@
         "casingsDrop": true,
         "fireTogglePath": "uiFireToggleTrigger",
         "backLayerPath": "uiBackLayer",
+        "grabTrigger": "uiGrabTrigger",
+        "grabType": "Curved",
+        "grabHandXPosition": 0.003,
+        "grabHandYPosition": 0.044,
     }
 }
