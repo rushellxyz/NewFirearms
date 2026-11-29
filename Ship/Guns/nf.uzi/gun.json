@@ -215,7 +215,9 @@
         "backLayerPath": "uiBackLayer",
         "grabTrigger": "uiGrabTrigger",
         "grabType": "Flat",
-        "independentFrontSlider": true
+        "independentFrontSlider": true,
+        "grabHandXPosition": 0.012,
+        "grabHandYPosition": 0.043,
     }
 
 }
