@@ -37,6 +37,18 @@ namespace GunMinigame
             ? AmmoScript.AmmoTypeToMagazine(gun.ammoType) : null;
         public bool HasEmptyMagazine() => !string.IsNullOrEmpty(CurrentMag()) && gun.roundsInMag <= 0;
 
+        public int? LiveRoundCount
+        {
+            get
+            {
+                if (gun == null) return null;
+                int count = gun.roundInChamber == GunScript.RoundInChamber.Round ? 1 : 0;
+                if (gun.feedType == GunScript.FeedType.Direct || gun.hasMag)
+                    count += Mathf.Max(0, gun.roundsInMag);
+                return count;
+            }
+        }
+
         public bool TryGetChamberVisual(out Sprite sprite, out bool liveRound)
         {
             sprite = null;

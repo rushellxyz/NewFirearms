@@ -44,6 +44,9 @@
     <Reference Include="UnityEngine.UI">
       <HintPath>$(GameDirectory)/CasualtiesUnknown_Data/Managed/UnityEngine.UI.dll</HintPath>
     </Reference>
+    <Reference Include="Unity.TextMeshPro">
+      <HintPath>$(GameDirectory)/CasualtiesUnknown_Data/Managed/Unity.TextMeshPro.dll</HintPath>
+    </Reference>
     <Reference Include="UnityEngine.UIModule">
       <HintPath>$(GameDirectory)/CasualtiesUnknown_Data/Managed/UnityEngine.UIModule.dll</HintPath>
     </Reference>

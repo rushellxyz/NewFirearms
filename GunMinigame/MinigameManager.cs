@@ -558,6 +558,7 @@ namespace GunMinigame
 
             laserToggleTrigger.enabled = null != laser;
             laserToggleTrigger.GetComponent<Button>().interactable = null != laser;
+            if (resetInertia) UpdateLiveRoundCounter();
             uiBase.SetActive(!IsCutsceneOrEnding());
         }
 
@@ -582,6 +583,7 @@ namespace GunMinigame
 
             size = new Vector3((670f/2560f)*Screen.width, (335f/1440f)*Screen.height);
             fitSize = new Vector3(Screen.width, size.y);
+            PrepareLiveRoundCounter();
 
             // RectMask2D requires a positive canvas-space rectangle, even when
             // the window contents are mirrored for the other leading hand.
@@ -1039,6 +1041,7 @@ namespace GunMinigame
             HandleBandolier();
             HandleAmmoSelection();
             HandleWindowAlpha();
+            UpdateLiveRoundCounter();
             HandleFannyPack();
             HandleCover();
 
@@ -2059,6 +2062,7 @@ namespace GunMinigame
             barrelImage.color = colo;
             rackedSpecific.color = colo;
             hideShowButton.color = colo;
+            liveRoundCounter.alpha = windowAlpha;
             ammoSelector.color = colo;
             ammoSelectWindow.color = colo;
             ammoIcon.color = colo;

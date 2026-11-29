@@ -12,6 +12,8 @@ This lets a multiplayer client use the UI without installing GunMinigame on the 
 
 Only each weapon's original ammo type is shown: `9mmround`, `12gauge`, or `556round`. Custom NewFirearms ammunition variants are omitted from the UI at runtime. Vanilla weapon firing modes remain unchanged; the fire-mode control toggles the original safety. When a config has no separate safety hit area, right-click the slider to toggle safety. A support grip affects only the minigame's visual recoil, preserving vanilla world recoil and network behavior.
 
+Marksmen see a live-round counter at the right edge of the minigame panel, beside Hide/Show. It includes chambered rounds and rounds in the inserted magazine or internal feed. The counter stays visible when the panel is collapsed. It also works with NewFirearms and is hidden for battery-powered weapons.
+
 Turn the minigame off in settings to restore vanilla UI. Missing or invalid standalone definitions log a warning and leave the affected gun's vanilla UI available. If NewFirearms is installed, GunMinigame automatically uses API-only mode for the main plugin instead. The `GunMinigame-ApiOnlyMode` marker in `BepInEx/plugins` also disables standalone activation.
 
 Developer commands `nf_visualize` and `nf_coordinate` remain available. Player-species artwork and Milky handling use the native `Body.charType` (0: Experiment, 1: Milky, 2: Dune). Gunsaw Genetics is not referenced or needed.

@@ -12,6 +12,8 @@ namespace GunMinigame
         public string CurrentMag();
         public bool HasEmptyMagazine();
         public bool IsReady();
+        // Includes chambered rounds. Null indicates a weapon that does not use rounds.
+        int? LiveRoundCount { get; }
         bool UsesOpenBolt { get; }
         public void SetHalfRecoil(bool active);
     }

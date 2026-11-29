@@ -100,6 +100,21 @@ namespace NewFirearms
                 ? BatteryCells.Charge(magazineBatteries) <= 0f
                 : !rounds.Skip(1).Any(round => round >= 0));
 
+        public int? LiveRoundCount
+        {
+            get
+            {
+                if (prop?.feedType == FeedKind.Battery) return null;
+                int count = 0;
+                if (rounds != null)
+                {
+                    foreach (sbyte round in rounds)
+                        if (round >= 0) count++;
+                }
+                return count;
+            }
+        }
+
         public bool JamChance()
         {
             if (!jamming)
