@@ -205,7 +205,7 @@
         "maximumMagazines": 4,
         "magazineDragPath": "uiDragTrigger",
         "casingXPosition": -0.061,
-        "casingYPosition": 0.054,
+        "casingYPosition": 0.045,
         "casingsPath": [ "COPY__Guns/nf.glock18/uiEject9mmroundCasing", "COPY__Guns/nf.glock18/uiEject9mmround", "COPY__Guns/nf.glock18/uiEject9mmhollow", "COPY__Guns/nf.glock18/uiEject9mmvenomus" ],
         "resizeMagazine": true,
         "roundHeight": 2.5,
