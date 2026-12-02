@@ -621,6 +621,16 @@ namespace GunMinigame
             sliderBackImage.transform.localScale = Vector3.one;
             sliderBackImage.GetComponent<RectTransform>().sizeDelta = size;
             sliderBackImage.enabled = false;
+            sliderBackImage.gameObject.AddComponent<AlphaRaycastFilter>();
+            EventTrigger boltTrigger = sliderBackImage.gameObject.AddComponent<EventTrigger>();
+            EventTrigger.Entry boltDownEntry = new EventTrigger.Entry { eventID = EventTriggerType.PointerDown };
+            boltDownEntry.callback.AddListener((data) =>
+            {
+                var pointer = (PointerEventData)data;
+                if (pointer.button == PointerEventData.InputButton.Left && IsOpenBoltSliderLocked)
+                    SliderClickDown(pointer.position, sliderBackImage.transform);
+            });
+            boltTrigger.triggers.Add(boltDownEntry);
 
             magazineBackLayerImage = new GameObject("MinigameMagazineBackLayer").AddComponent<Image>();
             magazineBackLayerImage.transform.SetParent(gunBase.transform, false);
@@ -1146,6 +1156,7 @@ namespace GunMinigame
             SliderHandle:
             bool racked = gun.IsRacked();
             bool openBolt = UsesOpenBolt;
+            sliderBackImage.raycastTarget = info.independentFrontSlider && IsOpenBoltSliderLocked;
             bool closingBlocked = !openBolt && info.chargingHandle && racked && gun.HasEmptyMagazine();
             if (!racked || closingBlocked || holdsSlide) chargingHandleCloseRequested = false;
             if (closingBlocked || string.IsNullOrEmpty(gun.CurrentMag()) || !racked && !holdsSlide)
@@ -1194,7 +1205,8 @@ namespace GunMinigame
                 return;
             }
             float xPos;
-            if (holdsSlide)
+            bool sliderDriven = holdsSlide && !SliderDragBlocked;
+            if (sliderDriven)
             {
                 chargingHandleReturnPending = !closingBlocked;
                 Vector2 pointer = gunBase.transform.InverseTransformPoint(SliderPointer);
@@ -1224,11 +1236,16 @@ namespace GunMinigame
                     gun.Rack();
                 }
             }
-            if (closingBlocked && holdsSlide)
+            if (closingBlocked && sliderDriven)
                 xPos = SliderRange.Clamp(xPos, info.sliderMinimumPosition, info.rackedToUnracked);
             float previousX = info.independentFrontSlider ? sliderFrontImage.transform.localPosition.x : sliderLastXPos;
-            SetSliderPosition(new Vector2(xPos, 0f), driven: holdsSlide);
-            if (holdsSlide || info.chargingHandle && !info.independentFrontSlider)
+            SetSliderPosition(new Vector2(xPos, 0f), driven: sliderDriven);
+            if (holdsSlide && !sliderDriven)
+            {
+                onBeginHoldSlide = gunBase.transform.InverseTransformPoint(SliderPointer);
+                sliderHoldOffset = sliderFrontImage.transform.localPosition;
+            }
+            if (sliderDriven || info.chargingHandle && !info.independentFrontSlider)
                 AddSliderImpulse(new Vector2(xPos - previousX, 0f));
             UpdateSliderFireToggle(gun.IsRacked());
         }
@@ -1897,7 +1914,7 @@ namespace GunMinigame
                 BeginSupportGrip(pointer);
         }
 
-        internal void SliderClickDown(Vector2 grabPosition)
+        internal void SliderClickDown(Vector2 grabPosition, Transform grip = null)
         {
             if (supportGripHeld) return;
             handPos = grabPosition;
@@ -1906,7 +1923,7 @@ namespace GunMinigame
             holdsSlide = true;
             sliderHoldOffset = sliderFrontImage.transform.localPosition;
             onBeginHoldSlide = gunBase.transform.InverseTransformPoint(handPos);
-            BeginSliderPull();
+            BeginSliderPull(grip);
             if (info.mosynStyleRack) BeginMosynDrag();
         }
 
@@ -2350,10 +2367,9 @@ namespace GunMinigame
                     minigame.ReleaseSliderPull();
                     return;
                 }
-                UnityEngine.Debug.Log($"{minigame.info.lockOpen};{minigame.gun.IsRacked()};{!(minigame.info.lockOpen && !minigame.gun.IsRacked())}");
                 if (!(minigame.info.lockOpen && !minigame.gun.IsRacked()))
                     UpdateDrag();
-                return;
+                if (!minigame.SliderDragBlocked) return;
             }
 
             bool racked = minigame.gun.IsRacked();
@@ -2394,6 +2410,13 @@ namespace GunMinigame
         // TODO Today i couldnt sleep properply, i kept thinking why UpdateDrag() is called twice per frame :tourniqet:
         private void UpdateDrag()
         {
+            if (minigame.SliderDragBlocked)
+            {
+                lastPointerAngle = GetPointerAngle();
+                currentTrackedAngle = minigame.info.unrackedIdlePosition +
+                    Mathf.DeltaAngle(minigame.info.unrackedIdlePosition, rectTransform.localEulerAngles.z);
+                return;
+            }
             Vector2 previousGrip = minigame.SliderGripPoint;
             // 1. Get the new angle of the pointer
             float currentPointerAngle = GetPointerAngle();

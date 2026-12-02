@@ -182,7 +182,6 @@
         "mainDunePath": "uiSpriteOn",
         "sliderFrontPath": "uiSliderFront",
         "sliderBackPath": "uiSliderBack",
-        "frontSliderInvisble": true,
         "sliderMinimumPosition": -0.02,
         "sliderMaximumPosition": 0,
         "unrackedIdlePosition": 0,

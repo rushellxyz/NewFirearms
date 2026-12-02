@@ -14,6 +14,7 @@ namespace GunMinigame
         private bool sliderGripActive;
         private bool chargingHandleReturnPending;
         private bool chargingHandleCloseRequested;
+        private Transform sliderGripTransform;
         private Vector2 sliderGripLocalPoint;
         private Vector2 sliderPullTarget;
         private Quaternion sliderHandRotationOffset, sliderHandRestRotation;
@@ -63,12 +64,13 @@ namespace GunMinigame
             AddFannyPackZipImpulse(zipStepDirection * Mathf.Clamp(volume, 0f, 3f) * 18f);
         }
 
-        internal void BeginSliderPull()
+        private void BeginSliderPull(Transform grip = null)
         {
-            sliderGripLocalPoint = sliderFrontImage.transform.InverseTransformPoint(handPos);
+            sliderGripTransform = grip != null ? grip : sliderFrontImage.transform;
+            sliderGripLocalPoint = sliderGripTransform.InverseTransformPoint(handPos);
             sliderPullTarget = handPos;
             sliderHandRestRotation = handTransform.localRotation;
-            sliderHandRotationOffset = Quaternion.Inverse(sliderFrontImage.transform.rotation) * handTransform.rotation;
+            sliderHandRotationOffset = Quaternion.Inverse(sliderGripTransform.rotation) * handTransform.rotation;
             sliderGripActive = true;
         }
 
@@ -80,18 +82,21 @@ namespace GunMinigame
                 if (handTransform != null) handTransform.localRotation = sliderHandRestRotation;
             }
             sliderGripActive = false;
+            sliderGripTransform = null;
             inertia.ReleaseSlider();
         }
 
         private void AttachHandToSlider()
         {
             if (!holdsSlide || !sliderGripActive || automatedHandAction) return;
-            handPos = sliderFrontImage.transform.TransformPoint(sliderGripLocalPoint);
+            handPos = sliderGripTransform.TransformPoint(sliderGripLocalPoint);
             handTransform.position = handPos;
             //handTransform.rotation = sliderFrontImage.transform.rotation * sliderHandRotationOffset;
         }
 
-        internal Vector2 SliderGripPoint => SliderPointOnGun(sliderGripActive ? sliderGripLocalPoint : Vector2.zero);
+        internal Vector2 SliderGripPoint => sliderGripActive
+            ? (Vector2)gunBase.transform.InverseTransformPoint(sliderGripTransform.TransformPoint(sliderGripLocalPoint))
+            : SliderPointOnGun(Vector2.zero);
 
         private Vector2 SliderPointOnGun(Vector3 localPoint) => gunBase.transform.InverseTransformPoint(
             sliderFrontImage.transform.TransformPoint(localPoint));

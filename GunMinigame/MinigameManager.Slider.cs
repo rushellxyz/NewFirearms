@@ -7,6 +7,12 @@ namespace GunMinigame
         internal Transform BoltSlider => info.independentFrontSlider
             ? sliderBackImage.transform : sliderFrontImage.transform;
 
+        private bool IsOpenBoltSliderLocked => UsesOpenBolt && gun.IsRacked() &&
+            !string.IsNullOrEmpty(gun.CurrentMag());
+
+        internal bool SliderDragBlocked => IsOpenBoltSliderLocked ||
+            sliderGripTransform == sliderBackImage.transform;
+
         private void SetSliderPosition(Vector2 position, bool driven)
         {
             float boltX = GetDrivenBoltPosition(position.x, driven);

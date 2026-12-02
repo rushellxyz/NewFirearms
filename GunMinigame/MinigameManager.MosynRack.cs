@@ -69,14 +69,17 @@ namespace GunMinigame
                 ResetMosynRack();
 
             Vector2 previousPosition = sliderFrontImage.transform.localPosition;
-            if (holdsSlide)
+            bool driven = holdsSlide && !SliderDragBlocked;
+            if (driven)
             {
                 bool? target = mosynMotion.Drag(MosynPointer, racked, ClampSliderForSafety(info.sliderMinimumPosition),
                     info.sliderMaximumPosition, info.unrackedToRacked, info.rackedToUnracked, MosynLift);
                 if (target.HasValue) RequestMosynRack(target.Value);
             }
+            else if (holdsSlide)
+                mosynMotion.BeginDrag(MosynPointer);
             ApplyMosynPose();
-            if (holdsSlide)
+            if (driven)
                 AddSliderImpulse((Vector2)sliderFrontImage.transform.localPosition - previousPosition);
         }
 
@@ -97,10 +100,11 @@ namespace GunMinigame
         private void ApplyMosynPose()
         {
             Vector2 current = sliderFrontImage.transform.localPosition;
-            float x = holdsSlide ? mosynMotion.X
+            bool driven = holdsSlide && !SliderDragBlocked;
+            float x = driven ? mosynMotion.X
                 : SliderAnimation.Move(BoltSlider.localPosition.x, mosynMotion.X, Time.deltaTime);
             float y = SliderAnimation.Move(current.y, mosynMotion.LockedDown ? 0f : MosynLift, Time.deltaTime);
-            SetMosynSliderPosition(new Vector2(x, y), driven: holdsSlide);
+            SetMosynSliderPosition(new Vector2(x, y), driven: driven);
         }
 
         private void SetMosynSliderPosition(Vector2 position, bool driven = false)
