@@ -15,7 +15,7 @@ namespace GunMinigame
 
         private void SetSliderPosition(Vector2 position, bool driven)
         {
-            float boltX = GetDrivenBoltPosition(position.x, driven);
+            float boltX = GetDrivenBoltPosition(position.x, sliderLastXPos, driven);
             sliderBackImage.transform.localPosition = new Vector3(boltX, info.mosynStyleRack ? 0f : position.y);
             if (info.independentFrontSlider && !driven)
             {
@@ -32,7 +32,8 @@ namespace GunMinigame
         {
             if (info.independentFrontSlider)
             {
-                sliderBackImage.transform.localRotation = Quaternion.Euler(0f, 0f, GetDrivenBoltPosition(angle, driven));
+                float boltAngle = GetDrivenBoltPosition(angle, sliderBackImage.transform.localEulerAngles.z, driven);
+                sliderBackImage.transform.localRotation = Quaternion.Euler(0f, 0f, boltAngle);
                 if (!driven)
                     angle = SliderAnimation.MoveAngle(sliderFrontImage.transform.localEulerAngles.z,
                         info.unrackedIdlePosition, Time.deltaTime);
@@ -40,14 +41,27 @@ namespace GunMinigame
             sliderFrontImage.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
         }
 
-        private float GetDrivenBoltPosition(float position, bool driven)
+        private float GetDrivenBoltPosition(float position, float current, bool driven)
         {
             // A pulled handle can move farther back, but it cannot push a cocked open bolt forward.
             if (!info.independentFrontSlider || !driven || !UsesOpenBolt || !gun.IsRacked())
                 return position;
-            return info.sliderMinimumPosition <= info.sliderMaximumPosition
-                ? Mathf.Min(position, info.rackedIdlePosition)
-                : Mathf.Max(position, info.rackedIdlePosition);
+
+            // Racking can engage mid-animation. Let the bolt finish travelling to the stop.
+            bool rearIsMinimum = info.sliderMinimumPosition <= info.sliderMaximumPosition;
+            float stop = info.rackedIdlePosition;
+            if (info.rackByRotation && !info.mosynStyleRack)
+            {
+                position = stop + Mathf.DeltaAngle(stop, position);
+                current = stop + Mathf.DeltaAngle(stop, current);
+            }
+            if (rearIsMinimum ? current > stop : current < stop)
+            {
+                if (rearIsMinimum ? position < current : position > current)
+                    return position;
+                stop = SliderAnimation.Move(current, stop, Time.deltaTime);
+            }
+            return rearIsMinimum ? Mathf.Min(position, stop) : Mathf.Max(position, stop);
         }
 
         private void ResetIndependentSlider()
