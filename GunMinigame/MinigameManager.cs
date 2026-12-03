@@ -627,8 +627,12 @@ namespace GunMinigame
             boltDownEntry.callback.AddListener((data) =>
             {
                 var pointer = (PointerEventData)data;
-                if (pointer.button == PointerEventData.InputButton.Left && IsOpenBoltSliderLocked)
+                if (pointer.button == PointerEventData.InputButton.Left && IsCockedOpenBolt)
+                {
                     SliderClickDown(pointer.position, sliderBackImage.transform);
+                    if (HoldsRearSlider && info.rackByRotation && !info.mosynStyleRack)
+                        sliderFrontImage.GetComponent<RotatingSlider>().BeginDrag();
+                }
             });
             boltTrigger.triggers.Add(boltDownEntry);
 
@@ -1156,7 +1160,7 @@ namespace GunMinigame
             SliderHandle:
             bool racked = gun.IsRacked();
             bool openBolt = UsesOpenBolt;
-            sliderBackImage.raycastTarget = info.independentFrontSlider && IsOpenBoltSliderLocked;
+            sliderBackImage.raycastTarget = info.independentFrontSlider && IsCockedOpenBolt;
             bool closingBlocked = !openBolt && info.chargingHandle && racked && gun.HasEmptyMagazine();
             if (!racked || closingBlocked || holdsSlide) chargingHandleCloseRequested = false;
             if (closingBlocked || string.IsNullOrEmpty(gun.CurrentMag()) || !racked && !holdsSlide)
@@ -1170,7 +1174,7 @@ namespace GunMinigame
        else     rackedSpecific.sprite = info.unrackedOnlySprite;
             rackedSpecific.enabled = rackedSpecific.sprite != null;
 
-            if (info.blockSlideWithEmptyMagazine && gun.HasEmptyMagazine() && gun.IsRacked())
+            if (!openBolt && info.blockSlideWithEmptyMagazine && gun.HasEmptyMagazine() && racked)
             {
                 if (!info.rackByRotation && !info.mosynStyleRack)
                 {
@@ -1193,27 +1197,26 @@ namespace GunMinigame
                 UpdateSliderFireToggle(racked);
                 return;
             }
-            if (info.mosynStyleRack)
+            if (info.mosynStyleRack && !IsOpenBoltPreviewDrag)
             {
                 HandleMosynRack();
                 UpdateSliderFireToggle(gun.IsRacked());
                 return;
             }
-            if (info.rackByRotation)
+            if (info.rackByRotation && !info.mosynStyleRack)
             {
                 UpdateSliderFireToggle(racked);
                 return;
             }
             float xPos;
-            bool sliderDriven = holdsSlide && !SliderDragBlocked;
-            if (sliderDriven)
+            if (holdsSlide)
             {
                 chargingHandleReturnPending = !closingBlocked;
                 Vector2 pointer = gunBase.transform.InverseTransformPoint(SliderPointer);
                 xPos = (pointer.x - onBeginHoldSlide.x) + sliderHoldOffset.x;
                 xPos = SliderRange.Clamp(xPos, info.sliderMinimumPosition, info.sliderMaximumPosition);
                 xPos = ClampSliderForSafety(xPos);
-                if (!closingBlocked && !(openBolt && racked) && !IsSliderOpeningBlocked && SliderRange.ShouldToggle(xPos, racked, info.sliderMinimumPosition, info.sliderMaximumPosition, info.unrackedToRacked, info.rackedToUnracked))
+                if (!closingBlocked && !IsOpenBoltPreviewDrag && !IsSliderOpeningBlocked && SliderRange.ShouldToggle(xPos, racked, info.sliderMinimumPosition, info.sliderMaximumPosition, info.unrackedToRacked, info.rackedToUnracked))
                 {
                     gun.Rack();
                 }
@@ -1236,16 +1239,11 @@ namespace GunMinigame
                     gun.Rack();
                 }
             }
-            if (closingBlocked && sliderDriven)
+            if (closingBlocked && holdsSlide)
                 xPos = SliderRange.Clamp(xPos, info.sliderMinimumPosition, info.rackedToUnracked);
-            float previousX = info.independentFrontSlider ? sliderFrontImage.transform.localPosition.x : sliderLastXPos;
-            SetSliderPosition(new Vector2(xPos, 0f), driven: sliderDriven);
-            if (holdsSlide && !sliderDriven)
-            {
-                onBeginHoldSlide = gunBase.transform.InverseTransformPoint(SliderPointer);
-                sliderHoldOffset = sliderFrontImage.transform.localPosition;
-            }
-            if (sliderDriven || info.chargingHandle && !info.independentFrontSlider)
+            float previousX = info.independentFrontSlider ? SliderGrip.localPosition.x : sliderLastXPos;
+            SetSliderPosition(new Vector2(xPos, 0f), driven: holdsSlide);
+            if (holdsSlide || info.chargingHandle && !info.independentFrontSlider)
                 AddSliderImpulse(new Vector2(xPos - previousX, 0f));
             UpdateSliderFireToggle(gun.IsRacked());
         }
@@ -1322,6 +1320,7 @@ namespace GunMinigame
         private void UpdateRearMagazineRelease()
         {
             if (info == null || !info.ejectMagazineOnFullRack ||
+                holdsSlide && sliderGripStartedCocked ||
                 automatedRackAction && !automatedMagazineRemoval ||
                 !(holdsSlide || automatedRackAction ||
                   info.pumpOutsideWindow && supportGripHeld && outsidePumpRequired))
@@ -1921,9 +1920,9 @@ namespace GunMinigame
             handTransform.position = grabPosition;
             handVelocity = Vector2.zero;
             holdsSlide = true;
-            sliderHoldOffset = sliderFrontImage.transform.localPosition;
             onBeginHoldSlide = gunBase.transform.InverseTransformPoint(handPos);
             BeginSliderPull(grip);
+            sliderHoldOffset = SliderGrip.localPosition;
             if (info.mosynStyleRack) BeginMosynDrag();
         }
 
@@ -2369,7 +2368,7 @@ namespace GunMinigame
                 }
                 if (!(minigame.info.lockOpen && !minigame.gun.IsRacked()))
                     UpdateDrag();
-                if (!minigame.SliderDragBlocked) return;
+                return;
             }
 
             bool racked = minigame.gun.IsRacked();
@@ -2383,11 +2382,16 @@ namespace GunMinigame
             if (eventData.button != PointerEventData.InputButton.Left) return;
             if (!minigame.holdsSlide) minigame.SliderClickDown(eventData.position);
             if (!minigame.holdsSlide) return;
+            BeginDrag();
+        }
+
+        internal void BeginDrag()
+        {
             // Find where the pointer is relative to the center when the drag first starts
             lastPointerAngle = GetPointerAngle();
             float idle = !minigame.info.independentFrontSlider && minigame.gun.IsRacked()
                 ? minigame.info.rackedIdlePosition : minigame.info.unrackedIdlePosition;
-            currentTrackedAngle = idle + Mathf.DeltaAngle(idle, rectTransform.localEulerAngles.z);
+            currentTrackedAngle = idle + Mathf.DeltaAngle(idle, minigame.SliderGrip.localEulerAngles.z);
             dragged = true;
         }
 
@@ -2410,13 +2414,6 @@ namespace GunMinigame
         // TODO Today i couldnt sleep properply, i kept thinking why UpdateDrag() is called twice per frame :tourniqet:
         private void UpdateDrag()
         {
-            if (minigame.SliderDragBlocked)
-            {
-                lastPointerAngle = GetPointerAngle();
-                currentTrackedAngle = minigame.info.unrackedIdlePosition +
-                    Mathf.DeltaAngle(minigame.info.unrackedIdlePosition, rectTransform.localEulerAngles.z);
-                return;
-            }
             Vector2 previousGrip = minigame.SliderGripPoint;
             // 1. Get the new angle of the pointer
             float currentPointerAngle = GetPointerAngle();
@@ -2430,7 +2427,7 @@ namespace GunMinigame
             currentTrackedAngle = minigame.ClampSliderForSafety(currentTrackedAngle);
 
             bool racked = minigame.gun.IsRacked();
-            if (!(minigame.UsesOpenBolt && racked) && !minigame.IsSliderOpeningBlocked && SliderRange.ShouldToggle(currentTrackedAngle, racked, minigame.info.sliderMinimumPosition, minigame.info.sliderMaximumPosition, minigame.info.unrackedToRacked, minigame.info.rackedToUnracked))
+            if (!minigame.IsOpenBoltPreviewDrag && !minigame.IsSliderOpeningBlocked && SliderRange.ShouldToggle(currentTrackedAngle, racked, minigame.info.sliderMinimumPosition, minigame.info.sliderMaximumPosition, minigame.info.unrackedToRacked, minigame.info.rackedToUnracked))
             {
                 minigame.gun.Rack();
                 if (minigame.info.lockOpen)

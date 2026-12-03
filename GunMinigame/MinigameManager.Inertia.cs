@@ -12,6 +12,7 @@ namespace GunMinigame
         private float lastBodyAngularVelocity;
         private Vector2 painTremor;
         private bool sliderGripActive;
+        private bool sliderGripStartedCocked;
         private bool chargingHandleReturnPending;
         private bool chargingHandleCloseRequested;
         private Transform sliderGripTransform;
@@ -67,6 +68,7 @@ namespace GunMinigame
         private void BeginSliderPull(Transform grip = null)
         {
             sliderGripTransform = grip != null ? grip : sliderFrontImage.transform;
+            sliderGripStartedCocked = IsCockedOpenBolt;
             sliderGripLocalPoint = sliderGripTransform.InverseTransformPoint(handPos);
             sliderPullTarget = handPos;
             sliderHandRestRotation = handTransform.localRotation;
@@ -82,6 +84,7 @@ namespace GunMinigame
                 if (handTransform != null) handTransform.localRotation = sliderHandRestRotation;
             }
             sliderGripActive = false;
+            sliderGripStartedCocked = false;
             sliderGripTransform = null;
             inertia.ReleaseSlider();
         }

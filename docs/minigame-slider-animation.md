@@ -2,7 +2,7 @@ Idle slider transitions use a short, frame-rate-independent interpolation instea
 
 Set `minigame.independentFrontSlider` to `true` for a handle that stays at `unrackedIdlePosition` during firing and automatic cycling. Gripping the front slider moves the handle, drives the back slider and applies the usual handling impulse to the weapon. Releasing the handle lets it return forward while the back slider follows the bolt state. The option defaults to `false`.
 
-When an open-bolt weapon is cocked with a magazine inserted, the player can grip the bolt or handle while both ignore drag input. With an independent handle, the rear sprite also accepts the grip so the player can grab the bolt at its visible position. With the magazine removed, a new grip on the independent handle can move it while the bolt stays at or behind its locked position.
+On a cocked open-bolt weapon, the player can drag the bolt forward and back with or without a magazine. Dragging the cocked bolt leaves the gun cocked and the magazine in place. The bolt returns smoothly to its open pose when released. With an independent handle, grab the rear sprite to move the bolt directly. Dragging the front handle keeps the bolt at or behind its locked position.
 
 Dragging a linear slider remains directly controlled by the pointer. Empty-magazine stops still constrain manual travel at `rackedToUnracked`. Opening animation may travel from the previously closed pose to that stop; the stop prevents dragging forward through it. `blockSlideWithEmptyMagazine` still blocks interaction while allowing the visual opening transition.
 

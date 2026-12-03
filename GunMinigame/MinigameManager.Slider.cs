@@ -7,17 +7,19 @@ namespace GunMinigame
         internal Transform BoltSlider => info.independentFrontSlider
             ? sliderBackImage.transform : sliderFrontImage.transform;
 
-        private bool IsOpenBoltSliderLocked => UsesOpenBolt && gun.IsRacked() &&
-            !string.IsNullOrEmpty(gun.CurrentMag());
+        private bool IsCockedOpenBolt => UsesOpenBolt && gun.IsRacked();
 
-        internal bool SliderDragBlocked => IsOpenBoltSliderLocked ||
-            sliderGripTransform == sliderBackImage.transform;
+        internal bool IsOpenBoltPreviewDrag => holdsSlide && (sliderGripStartedCocked || IsCockedOpenBolt);
+
+        private bool HoldsRearSlider => sliderGripTransform == sliderBackImage.transform;
+
+        internal Transform SliderGrip => sliderGripTransform != null ? sliderGripTransform : sliderFrontImage.transform;
 
         private void SetSliderPosition(Vector2 position, bool driven)
         {
             float boltX = GetDrivenBoltPosition(position.x, sliderLastXPos, driven);
             sliderBackImage.transform.localPosition = new Vector3(boltX, info.mosynStyleRack ? 0f : position.y);
-            if (info.independentFrontSlider && !driven)
+            if (info.independentFrontSlider && (!driven || HoldsRearSlider))
             {
                 Vector3 current = sliderFrontImage.transform.localPosition;
                 position = new Vector2(
@@ -34,7 +36,7 @@ namespace GunMinigame
             {
                 float boltAngle = GetDrivenBoltPosition(angle, sliderBackImage.transform.localEulerAngles.z, driven);
                 sliderBackImage.transform.localRotation = Quaternion.Euler(0f, 0f, boltAngle);
-                if (!driven)
+                if (!driven || HoldsRearSlider)
                     angle = SliderAnimation.MoveAngle(sliderFrontImage.transform.localEulerAngles.z,
                         info.unrackedIdlePosition, Time.deltaTime);
             }
@@ -43,8 +45,7 @@ namespace GunMinigame
 
         private float GetDrivenBoltPosition(float position, float current, bool driven)
         {
-            // A pulled handle can move farther back, but it cannot push a cocked open bolt forward.
-            if (!info.independentFrontSlider || !driven || !UsesOpenBolt || !gun.IsRacked())
+            if (!info.independentFrontSlider || !driven || !IsCockedOpenBolt || HoldsRearSlider)
                 return position;
 
             // Racking can engage mid-animation. Let the bolt finish travelling to the stop.
