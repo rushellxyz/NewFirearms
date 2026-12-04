@@ -166,15 +166,15 @@
         "ammosInPtrPaths": [ "COPY__Guns/nf.glock18/uiPtr9mmround", "COPY__Guns/nf.glock18/uiPtr9mmhollow", "COPY__Guns/nf.glock18/uiPtr9mmvenomus" ],
         "canUseFannyPack": true,
         "magReleasePath": "uiMagRelease",
-        "magazinePaths": { "nf.smgmag": "uiSmgmag" },
-        "ammosInMagazinePaths": { "nf.smgmag": [ "uiSmgmag9mmround", "uiSmgmag9mmhollow", "uiSmgmag9mmvenomus" ] },
+        "magazinePaths": { "nf.smgmag": "uiSmgmag", "smallmagazine": "uiSmallmagazine" },
+        "ammosInMagazinePaths": { "nf.smgmag": [ "uiSmgmag9mmround", "uiSmgmag9mmhollow", "uiSmgmag9mmvenomus" ], "smallmagazine": [ "uiSmgmag9mmround", "uiSmgmag9mmhollow", "uiSmgmag9mmvenomus" ] },
         "magazineXPosition": -0.032,
         "magazineYPosition": -0.034,
         "magazineRotation": 10,
         "magazineXSpeed": 0.05,
         "magazineYSpeed": -0.525,
         "magazineAnimationTime": 0.2,
-        "magazinesOffset": 0.025,
+        "magazinesOffset": 0.024,
         "maximumMagazines": 4,
         "magazineDragPath": "uiDragTrigger",
         "casingXPosition": -0.042,
@@ -188,6 +188,10 @@
         "grabType": "Curved",
         "grabHandXPosition": 0.005,
         "grabHandYPosition": 0.07,
+        "fannyPackMagazinesStartXPosition": 0.035,
+        "fannyPackMagazinesStartYPosition": -0.08,
+        "traumarigMagazinesStartXPosition": 0,
+        "traumarigMagazinesStartYPosition": -0.08
     }
 
 }
