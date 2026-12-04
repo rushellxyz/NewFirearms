@@ -17,4 +17,3 @@ TODO List - Agents stay away unless stated otherwise
  - Fix makeshift rifle name/desc
  - Fix makeshift rifle action
  - Add FAMAS grab trigger
- - UZI (openbolt): you should be able to grab handle when its blocked

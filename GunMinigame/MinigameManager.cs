@@ -1163,7 +1163,9 @@ namespace GunMinigame
             sliderBackImage.raycastTarget = info.independentFrontSlider && IsCockedOpenBolt;
             bool closingBlocked = !openBolt && info.chargingHandle && racked && gun.HasEmptyMagazine();
             if (!racked || closingBlocked || holdsSlide) chargingHandleCloseRequested = false;
-            if (closingBlocked || string.IsNullOrEmpty(gun.CurrentMag()) || !racked && !holdsSlide)
+            bool waitingForOpen = !openBolt && info.chargingHandle &&
+                gun is IMinigameRackSync rackSync && rackSync.IsRackOpenPending;
+            if (closingBlocked || string.IsNullOrEmpty(gun.CurrentMag()) || !racked && !holdsSlide && !waitingForOpen)
                 chargingHandleReturnPending = false;
             // Removing an empty magazine does not release an already open action.
             bool holdOpen = racked && openBolt || closingBlocked || info.chargingHandle && racked &&

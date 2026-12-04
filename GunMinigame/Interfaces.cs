@@ -18,6 +18,11 @@ namespace GunMinigame
         public void SetHalfRecoil(bool active);
     }
 
+    public interface IMinigameRackSync
+    {
+        bool IsRackOpenPending { get; }
+    }
+
     public interface IMinigameRetractableGun
     {
         bool UsesRetraction();

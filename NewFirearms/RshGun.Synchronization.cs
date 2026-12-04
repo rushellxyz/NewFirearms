@@ -1,11 +1,15 @@
 namespace NewFirearms
 {
-    public partial class RshGun
+    public partial class RshGun : GunMinigame.IMinigameRackSync
     {
         internal uint SnapshotRevision;
         private bool hasReceivedSnapshot;
         private bool? requestedRackState;
         private float rackRequestTime;
+
+        // A late snapshot can still confirm the open request after the retry delay.
+        bool GunMinigame.IMinigameRackSync.IsRackOpenPending =>
+            requestedRackState == true && !IsJammed && Plugin.MultiplayerActive;
 
         private bool RequestManualRackIfClient()
         {

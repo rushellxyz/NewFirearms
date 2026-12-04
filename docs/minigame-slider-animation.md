@@ -8,7 +8,7 @@ Dragging a linear slider remains directly controlled by the pointer. Empty-magaz
 
 Automated rack and hand animations use smooth acceleration/deceleration over their existing durations. When an open bolt locks during a pull, the rear slider finishes travelling to the stop smoothly. The back slider, chamber preview, and `backLayerFollowsSlider` layer follow the animated pose. Switching guns initializes the new gun directly in its own pose.
 
-Animation does not change fire rate, magazine contents, or multiplayer packet layouts. Automatic cycling remains controlled by the gun/host; a manual charging-handle return requests closing only when its animated position crosses the existing closing threshold.
+Animation does not change fire rate, magazine contents, or multiplayer packet layouts. Automatic cycling remains controlled by the gun/host. A manual charging-handle return requests closing upon passing the closing threshold. If a client releases the handle before the host confirms opening, the client keeps the return pending and requests closing once the bolt is confirmed open and the handle is past the closing threshold.
 
 Set `minigame.ejectMagazineOnFullRack` to `true` to eject the magazine when the slider reaches its fully rearward endpoint (`sliderMinimumPosition`). It defaults to `false`. This applies to manual pulls, marksman hotkeys, rotating bolts, and Mosin-style bolts; ordinary idle poses and firing animations do not eject magazines. The request is sent once while the slider stays at the rear, using the normal magazine-removal action and multiplayer authorization.
 
