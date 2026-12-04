@@ -125,7 +125,6 @@
         "mosynStyleRack": true,
         "grabTrigger": "uiGrabTrigger",
         "grabType": "Flat",
-        "independentFrontSlider": true,
         "grabHandXPosition": 0.05,
         "grabHandYPosition": 0.035,
     }

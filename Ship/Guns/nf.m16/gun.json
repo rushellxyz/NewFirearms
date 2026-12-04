@@ -156,7 +156,6 @@
         "roundHeight": 3,
         "grabTrigger": "uiGrabTrigger",
         "grabType": "Flat",
-        "independentFrontSlider": true,
         "grabHandXPosition": 0.055,
         "grabHandYPosition": 0.042,
     }
