@@ -119,7 +119,7 @@
         },
     ],
     "desiredGasTime": 0.1,
-    "fireModes": [ 3 ],
+    "fireModes": [ 0, 2, 3 ],
     "magazineType": [ "glock17", "smg", ],
     "barrelOffset": 1,
 
@@ -191,7 +191,9 @@
         "fannyPackMagazinesStartXPosition": 0.035,
         "fannyPackMagazinesStartYPosition": -0.08,
         "traumarigMagazinesStartXPosition": 0,
-        "traumarigMagazinesStartYPosition": -0.08
+        "traumarigMagazinesStartYPosition": -0.08,
+        "fireTogglePath": "uiFireToggleTrigger",
+        "fireModePaths": [ "uiFireModeSafe", "", "uiFireModeSemi", "uiFireModeFull" ],
     }
 
 }
