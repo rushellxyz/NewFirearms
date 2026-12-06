@@ -2054,7 +2054,6 @@ namespace GunMinigame
 
         public void HideShow()
         {
-            if (supportGripHeld) return;
             if (!hiding)
                 StartCoroutine(_HideShow());
             EventSystem.current.SetSelectedGameObject(null);

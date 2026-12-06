@@ -48,7 +48,7 @@ namespace GunMinigame
         {
             var component = gun as Component;
             var item = component != null ? component.GetComponent<Item>() : null;
-            return active && !hiden && !hiding && !automatedHandAction && !holdsSlide && holding == null &&
+            return active && !automatedHandAction && !holdsSlide && holding == null &&
                 !IsAnyGameUIOpen() && body != null && body.conscious &&
                 (body.handSlot == 0 || body.handSlot == 1) && item != null &&
                 body.GetItem(body.handSlot) == item && body.GetItem(1 - body.handSlot) == null &&
