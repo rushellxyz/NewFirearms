@@ -194,6 +194,7 @@
         "traumarigMagazinesStartYPosition": -0.08,
         "fireTogglePath": "uiFireToggleTrigger",
         "fireModePaths": [ "uiFireModeSafe", "", "uiFireModeSemi", "uiFireModeFull" ],
+        "chargingHandle": true,
     }
 
 }

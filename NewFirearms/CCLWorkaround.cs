@@ -9,7 +9,6 @@ namespace NewFirearms
     [HarmonyAfter("CasualtiesMP")]
     public static class CCLWorkaround
     {
-        public static Dictionary<string, (string, string)> itemsToDesc;
 
         static void Postfix()
         {
@@ -41,17 +40,6 @@ namespace NewFirearms
             {
                 item.GetComponent<RshGun>().RemoveMag(body);
             };
-
-            foreach (KeyValuePair<string, (string, string)> kvp in itemsToDesc)
-            {
-                Item.GlobalItems[kvp.Key].description = CUCoreLib.Registries.LocaleRegistry.Get("item", kvp.Key + "dsc", kvp.Value.Item1);
-                Item.GlobalItems[kvp.Key].fullName = CUCoreLib.Registries.LocaleRegistry.Get("item", kvp.Key, kvp.Value.Item2);
-            }
-        }
-
-        static void Prepare()
-        {
-            itemsToDesc = new Dictionary<string, (string, string)>();
         }
     }
 }

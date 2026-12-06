@@ -794,7 +794,11 @@ namespace NewFirearms
             // Locally our existing inventory action must keep operating RshGun.
             cuInfo.useAction = info.useAction;
             if (vanillaItems.Contains(id))
-                CCLWorkaround.itemsToDesc[id] = (info.description, info.fullName);
+               CUCoreLib.Helpers.CUCoreUtils.EditVanillaItem(id, infoo =>
+               {
+                   infoo.fullName = info.fullName;
+                   infoo.description = info.description;
+               });
         }
 
         public static void RegisterMagCuCore(string id, ItemInfo info, Sprite sprite, MagJson prop)
