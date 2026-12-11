@@ -48,14 +48,30 @@ namespace NewFirearms
             body.StartCoroutine(body.Cry());
         }
 
-        internal static void NotifyScientistHit(GameObject target)
+        internal static void MarkPlayerHitOnGuard(BuildingEntity target)
         {
-            // The Scientist tag is also absent from the demo.
-            if (GameBuildInfo.IsFullGame && target.CompareTag("Scientist")) BeginLabEscape();
+            if (GameBuildInfo.IsFullGame && !RshComponent.IsClient())
+                MarkPlayerHitOnFullGameGuard(target);
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
-        private static void BeginLabEscape()
+        private static void MarkPlayerHitOnFullGameGuard(BuildingEntity target)
+        {
+            if (target.TryGetComponent<GuardScript>(out var guard)) guard.hurtByPlayer = true;
+        }
+
+        internal static void NotifyScientistHit(GameObject target, Body shooter)
+        {
+            // The Scientist tag is also absent from the demo.
+            if (!GameBuildInfo.IsFullGame || !target.CompareTag("Scientist")) return;
+            if (!Plugin.MultiplayerActive)
+                BeginLabEscape();
+            else if (Plugin.IsHost())
+                LabEscapeNetwork.BeginAsShooter(shooter);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        internal static void BeginLabEscape()
         {
             if (EndLabScript.instance != null) EndLabScript.instance.BeginEscapeSequence();
         }

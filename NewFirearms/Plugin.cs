@@ -11,7 +11,7 @@ using Newtonsoft.Json.Linq;
 
 namespace NewFirearms
 {
-    [BepInPlugin("com.rushellxyz.newfirearms", "New Firearms", "2.0.3")]
+    [BepInPlugin("com.rushellxyz.newfirearms", "New Firearms", "2.0.4")]
     [BepInDependency("com.rushellxyz.gunminigame", BepInDependency.DependencyFlags.HardDependency)]
     [BepInDependency("net.cucorelib", BepInDependency.DependencyFlags.HardDependency)]
     [BepInDependency("meow.catpatch", BepInDependency.DependencyFlags.SoftDependency)]
@@ -176,6 +176,7 @@ namespace NewFirearms
         void MpOperations(Harmony harmony)
         {
             VanillaClientNetwork.Install(harmony);
+            LabEscapeNetwork.Install(harmony);
             if (!catPatchActive)
                 PatchPrefix(harmony, "Together.YOU_SHOULD_KILL_YOURSELF_NOOOW", "Client_SelfHarmMinigameMinigameEnd", "NewFirearms.YOU_SHOULD_KILL_YOURSELF_NOOOWPatch");
             Together.Multiplayer.RegisterCustomServerReceiver(SelfHarmerPatch.MSGID_SUICIDE_REQUEST, YOU_SHOULD_KILL_YOURSELF_NOOOWPatch.ReciveGunSuicideRequest);

@@ -119,7 +119,10 @@ namespace NewFirearms
                     ApplyAdditionalStun(info, raycastHit2D.collider);
                     // Indestructible NPCs keep their collider after CheckDamage runs once.
                     // Further hits must not drive their displayed health below zero.
-                    component.SetHealth(Mathf.Max(0f, component.GetHealth() - (component.animal ? info.animalDamage * num : info.structureDamage * num)));
+                    float damage = (component.animal ? info.animalDamage : info.structureDamage) * num;
+                    if (shooter != null && damage > 0f)
+                        NativeGameFeatures.MarkPlayerHitOnGuard(component);
+                    component.SetHealth(Mathf.Max(0f, component.GetHealth() - damage));
                     if (component.animal)
                     {
                         component.gameObject.SendMessage("AnimalHit", info.animalDamage * num);
@@ -167,7 +170,7 @@ namespace NewFirearms
                 }
                 // The native shooting path starts the lab escape on a scientist hit,
                 // independently of BuildingEntity health or PvP settings.
-                NativeGameFeatures.NotifyScientistHit(raycastHit2D.transform.gameObject);
+                NativeGameFeatures.NotifyScientistHit(raycastHit2D.transform.gameObject, shooter);
 
                 if ((bool)raycastHit2D.rigidbody)
                 {
