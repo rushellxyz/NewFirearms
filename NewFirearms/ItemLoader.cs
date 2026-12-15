@@ -780,10 +780,10 @@ namespace NewFirearms
 
                 Gun = Plugin.nativeClientCompatibilityAvailable ? VanillaGunProxy.CreateDefinition(prop, sprite) : null,
                 VisualOffset = new Vector2(prop.itemSpriteXOffset, prop.itemSpriteYOffset),
-                SpawnComponents = new List<string> { "NewFirearms.RshGun, NewFirearms.dll" }
+                SpawnComponents = new List<string> { typeof(RshGun).AssemblyQualifiedName }
             };
             if (prop.hasLaser)
-                cuInfo.SpawnComponents.Add("NewFirearms.LaserPointer, NewFirearms.dll");
+                cuInfo.SpawnComponents.Add(typeof(LaserPointer).AssemblyQualifiedName);
             if (info.qualities != null)
                 cuInfo.qualities = new List<CraftingQuality>(info.qualities);
             if (NewDescentsCompatibility.Enabled && !cuInfo.qualities.Any(quality => quality.id == "gun"))
@@ -821,7 +821,7 @@ namespace NewFirearms
                 fullName = info.fullName,
                 description = info.description,
 
-                SpawnComponents = new List<string> { "NewFirearms.RshMag, NewFirearms.dll" }
+                SpawnComponents = new List<string> { typeof(RshMag).AssemblyQualifiedName }
             };
             cuInfo.SetTags();
             CUCoreLib.Registries.ItemRegistry.Register(id, cuInfo, sprite, prop.spawnFrequency);
