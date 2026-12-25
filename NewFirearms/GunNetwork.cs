@@ -47,8 +47,10 @@ namespace NewFirearms
             reader.Get(out ushort syncId);
             // Snapshots can race item creation or target a gun represented by GunScript on this client.
             if (!Together.ItemSync.TryGetItem(new Together.knetid(syncId), out _, out var it) ||
-                it == null || !it.TryGetComponent<RshGun>(out var rshGun) || rshGun.prop == null)
+                it == null || !it.TryGetComponent<RshGun>(out var rshGun))
                 return;
+            if (rshGun.prop == null) rshGun.LoadDefinition();
+            if (rshGun.prop == null) return;
             if (!rshGun.AcceptSnapshot(reader.GetUInt())) return;
             rshGun.existed = true;
             bool shouldUpdateSprite = false;
@@ -93,11 +95,13 @@ namespace NewFirearms
             rshGun.SetBatteryState(BatteryNetwork.Read(reader));
             ReadTetherState(rshGun, reader);
             rshGun.FlashlightEnabled = reader.GetBool() && rshGun.HasFlashlight();
-            // не они не omit т
-            // Older snapshots omit the chamber's spent-ammo type.
-            rshGun.ChamberSpentAmmo = /*reader.AvailableBytes > 0 ?*/ reader.GetSByte() /*: (sbyte)-1*/;
-            /*// Older snapshots predate the laser flag and keep the saved/default state.
-            if (reader.AvailableBytes > 0)*/ rshGun.ApplyLaserState(reader.GetBool());
+            // Older v2 hosts omit one or both trailing fields.
+            rshGun.ChamberSpentAmmo = reader.AvailableBytes > 0 ? reader.GetSByte() : (sbyte)-1;
+            if (reader.AvailableBytes > 0) rshGun.ApplyLaserState(reader.GetBool());
+#if DEBUG
+            if (extraData == 4)
+                Debug.Log($"[NewFirearms] Client load gun={syncId} rev={rshGun.SnapshotRevision} rounds=[{string.Join(",", rshGun.rounds)}]");
+#endif
             bool silentMagazineRemoval = (extraData & RshGun.SilentMagazineRemoval) != 0;
             extraData = (byte)(extraData & ~RshGun.SilentMagazineRemoval);
             if (!silentMagazineRemoval && (magazineRemoved || 1 == extraData))
@@ -206,7 +210,13 @@ namespace NewFirearms
                     NetworkAction.DenyAction(plr, ModLocale.Get("newfirearms.denied.gun.roundOutOfReach"), canBeFixedWithSwitchingStrictSync:true);
                     return;
                 }
-                rshGun.DragOnto(ontoIt, pb.body);
+                if (!rshGun.DragOnto(ontoIt, pb.body))
+                {
+#if DEBUG
+                    Debug.Log($"[NewFirearms] Host rejected load gun={syncId} source={ontoSyncId} racked={rshGun.racked} jam={rshGun.jam}");
+#endif
+                    rshGun.SyncIfHost();
+                }
             }
        else if (3 == action)
                 rshGun.RemoveMag(pb.body);

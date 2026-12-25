@@ -41,19 +41,20 @@ namespace NewFirearms
 
             rounds[slot] = (sbyte)ammoIndex;
             source.RemoveTopRound();
-            source.UpdateSprite();
             if (Plugin.MultiplayerActive) source.SyncIfHost();
             FinishLoadingRound(actor);
+            source.UpdateSprite();
             return true;
         }
 
         private void FinishLoadingRound(Body actor, Item looseRound = null)
         {
-            Sound.Play(prop.loadRoundAudio, transform.position, twoDimensional: PlayerCamera.main.body.HoldingItem(it));
             if (looseRound != null)
                 UnityEngine.Object.Destroy(looseRound.gameObject);
-            UpdateSprite();
             if (Plugin.MultiplayerActive) SyncIfHost(4);
+            UpdateSprite();
+            var localBody = PlayerCamera.main?.body;
+            Sound.Play(prop.loadRoundAudio, transform.position, twoDimensional: localBody != null && localBody.HoldingItem(it));
             NotifyLoadHandling(actor, magazine: false);
         }
     }

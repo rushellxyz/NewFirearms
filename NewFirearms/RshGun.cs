@@ -763,6 +763,10 @@ namespace NewFirearms
                 if (!second.TryGetComponent<Together.SyncInfoGameObjectTracker>(out var ksmgont2))
                     throw new Exception("[NewFirearms] Attempt to gun action on drag onto without ScavMultiGameObjectNetworkTracker :hmm:");
                 writer.Put((ushort)ksmgont2.syncId);
+#if DEBUG
+                if (action == 2)
+                    Debug.Log($"[NewFirearms] Request load gun={tracker.syncId} source={ksmgont2.syncId} ({second.id})");
+#endif
             }
             // Preserve trigger/release ordering, including when two guns are fired together.
             Together.Net.Client_Send(LiteNetLib.DeliveryMethod.ReliableOrdered, in writer);
@@ -783,12 +787,17 @@ namespace NewFirearms
             Together.SyncInfoGameObjectTracker tracker = (GetMpTracker(reliable) as Together.SyncInfoGameObjectTracker);
             if (null == tracker)
                 return;
-            if (!tracker.isVisible)
+            // Visibility only throttles periodic snapshots. Always confirm host actions.
+            if (!reliable && !tracker.isVisible)
                 return;
             LiteNetLib.Utils.NetDataWriter writer = Together.Multiplayer.CreateNamedWriter(MSGID_SYNC);
 
             writer.Put((ushort)tracker.syncId);
             writer.Put(unchecked(++SnapshotRevision));
+#if DEBUG
+            if (extraData == 4)
+                Debug.Log($"[NewFirearms] Host load gun={tracker.syncId} rev={SnapshotRevision} visible={tracker.isVisible} rounds=[{string.Join(",", rounds)}]");
+#endif
             writer.Put((byte)fireMode);
             writer.Put((bool)racked);
             if (string.IsNullOrEmpty(mag))

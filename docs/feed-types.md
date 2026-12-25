@@ -25,3 +25,9 @@ The bundled Uzi starts with the bolt closed. In Together, the host controls the 
 ## Marksman tube loading
 
 Milky and characters with **Always Marksman** can drag a regular magazine or ammo box onto a tube-fed gun in the inventory. The same transfer works through the bark reload action when the gun is in the active hand and the magazine is in the other hand. Each action transfers the top round if the gun accepts that ammo type. An open, empty chamber fills first, followed by available tube slots. The source stays in the inventory. In Together, the host checks the acting player's Marksman status and synchronizes both items after a successful transfer.
+
+### Together load confirmation
+
+The host sends reliable gun and magazine updates even when Together marks the item as invisible. Visibility still limits periodic updates. A loose shell loaded with the action open goes into the empty chamber. With the action closed, it goes into the tube and must be cycled into the chamber.
+
+To check a remote load in Debug, compare `Request load` on the client, `Host load` on the host and `Client load` on the client. Match the gun ID and snapshot revision in the last two messages. A newer snapshot can supersede the load packet. In the rounds list, the first slot is the chamber, `-2` means empty, `-1` means spent and nonnegative values identify live ammunition.

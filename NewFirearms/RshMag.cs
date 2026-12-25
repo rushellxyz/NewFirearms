@@ -218,7 +218,8 @@ namespace NewFirearms
             Together.SyncInfoGameObjectTracker tracker = (GetMpTracker(reliable) as Together.SyncInfoGameObjectTracker);
             if (null == tracker)
                 return;
-            if (!tracker.isVisible)
+            // Visibility only throttles periodic snapshots. Always confirm host actions.
+            if (!reliable && !tracker.isVisible)
                 return;
             LiteNetLib.Utils.NetDataWriter writer = Together.Multiplayer.CreateNamedWriter(MSGID_SYNC);
             writer.Put((ushort)tracker.syncId);
