@@ -14,7 +14,7 @@ namespace GunMinigame
         Dune
     }
 
-    [BepInPlugin("com.rushellxyz.gunminigame", "Gun Minigame", "1.0.3")]
+    [BepInPlugin("com.rushellxyz.gunminigame", "Gun Minigame", "1.0.4")]
     public class Plugin : BaseUnityPlugin
     {
         public static string ContentRoot { get; set; }
