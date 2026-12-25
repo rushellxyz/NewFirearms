@@ -1,6 +1,8 @@
 # Reimporting guns during pack development
 
-Edit the installed files under `BepInEx/plugins/NewFirearms/Guns/<id>/`, then use:
+NewFirearms looks for the `NewFirearms/` folder beside `NewFirearms.dll`. If that folder is absent, it checks `BepInEx/plugins/NewFirearms/`. The selected folder supplies settings, item definitions and shared resources, including the minigame UI even when `GunMinigame.dll` is installed separately.
+
+Edit `Guns/<id>/` inside that folder, then use:
 
 ```text
 nf_reload nf.hipoint

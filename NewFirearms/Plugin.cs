@@ -19,6 +19,7 @@ namespace NewFirearms
     [BepInDependency("CasualtiesMP", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
+        internal static string ContentRoot { get; private set; }
         public static SettingsJson sett;
         internal static KeyCode fireBothKey = KeyCode.Mouse4;
         public static List<Recipe> recipes;
@@ -39,9 +40,11 @@ namespace NewFirearms
 
         void Awake()
         {
-            if (!File.Exists("BepInEx/plugins/NewFirearms/Resources/bulletEmpty.png"))
+            ContentRoot = GunMinigame.ContentPaths.Resolve(Info.Location, "NewFirearms");
+            string requiredSprite = Path.Combine(ContentRoot, "Resources", "bulletEmpty.png");
+            if (!File.Exists(requiredSprite))
             {
-                Logger.LogFatal("NewFirearms/ is missing! Did you unpacked too deep?");
+                Logger.LogFatal($"Missing required resource: {requiredSprite}");
                 return;
             }
 
@@ -59,7 +62,7 @@ namespace NewFirearms
             SetupGunminigame();
             LoadSettings();
             if (sett.compatabilityMode)
-                ItemLoader.MigrateLegacyPrefixes("BepInEx/plugins/NewFirearms");
+                ItemLoader.MigrateLegacyPrefixes(ContentRoot);
             ItemLoader.LoadFallbackResources();
             ItemLoader.LoadGuns();
             ItemLoader.LoadMags();
@@ -94,7 +97,7 @@ namespace NewFirearms
         {
             try
             {
-                sett = JsonConvert.DeserializeObject<SettingsJson>(File.ReadAllText("BepInEx/plugins/NewFirearms/settings.json")) ?? new SettingsJson();
+                sett = JsonConvert.DeserializeObject<SettingsJson>(File.ReadAllText(Path.Combine(ContentRoot, "settings.json"))) ?? new SettingsJson();
             }
             catch (Exception e)
             {
@@ -193,6 +196,7 @@ namespace NewFirearms
 
         void SetupGunminigame()
         {
+            GunMinigame.Plugin.ContentRoot = ContentRoot;
             GunMinigame.MinigameManager.bulletToShow = (it) => {
                 RshMag mag = it.GetComponent<RshMag>();
                 if (null == mag)

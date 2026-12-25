@@ -85,7 +85,7 @@ namespace NewFirearms
         {
             foreach (string id in new[] { "12gauge", "9mmround", "556round" })
             {
-                Sprite sprite = LoadSprite("BepInEx/plugins/NewFirearms/", "Resources/" + id);
+                Sprite sprite = LoadSprite(Plugin.ContentRoot, "Resources/" + id);
                 if (sprite == null) continue;
                 CUCoreLib.Helpers.CUCoreUtils.EditVanillaItem(id, info =>
                     RegisterRoundCuCore(id, info, sprite));
@@ -94,7 +94,7 @@ namespace NewFirearms
 
         public static void LoadFallbackResources()
         {
-            emptySprite = LoadSprite("BepInEx/plugins/NewFirearms/", "Resources/bulletEmpty");
+            emptySprite = LoadSprite(Plugin.ContentRoot, "Resources/bulletEmpty");
             shootAudioFallback = Resources.Load<AudioClip>("sounds/gunrifleshot");
             unshootAudioFallback = Resources.Load<AudioClip>("sounds/guntrigger");
             jamAudioFallback = Resources.Load<AudioClip>("sounds/gunjam");
@@ -105,22 +105,22 @@ namespace NewFirearms
             removeMagAudioFallback = Resources.Load<AudioClip>("sounds/gununloadmag");
             toggleFireModeAudioFallback = Resources.Load<AudioClip>("sounds/gunsafety");
             unloadRoundAudioFallback = Resources.Load<AudioClip>("sounds/gunloadshell");
-            rackSpriteFallback = LoadSprite("BepInEx/plugins/NewFirearms/", "Resources/rack");
-            unrackSpriteFallback = LoadSprite("BepInEx/plugins/NewFirearms/", "Resources/unrack");
-            removeMagSpriteFallback = LoadSprite("BepInEx/plugins/NewFirearms/", "Resources/removeMag");
+            rackSpriteFallback = LoadSprite(Plugin.ContentRoot, "Resources/rack");
+            unrackSpriteFallback = LoadSprite(Plugin.ContentRoot, "Resources/unrack");
+            removeMagSpriteFallback = LoadSprite(Plugin.ContentRoot, "Resources/removeMag");
             fireModesFallback = new List<Sprite>
             {
-                LoadSprite("BepInEx/plugins/NewFirearms/", "Resources/fireSafe"),
-                LoadSprite("BepInEx/plugins/NewFirearms/", "Resources/firePump"),
-                LoadSprite("BepInEx/plugins/NewFirearms/", "Resources/fireSemi"),
-                LoadSprite("BepInEx/plugins/NewFirearms/", "Resources/fireFull"),
-                LoadSprite("BepInEx/plugins/NewFirearms/", "Resources/fireBurst"),
+                LoadSprite(Plugin.ContentRoot, "Resources/fireSafe"),
+                LoadSprite(Plugin.ContentRoot, "Resources/firePump"),
+                LoadSprite(Plugin.ContentRoot, "Resources/fireSemi"),
+                LoadSprite(Plugin.ContentRoot, "Resources/fireFull"),
+                LoadSprite(Plugin.ContentRoot, "Resources/fireBurst"),
             };
             bulletsSpritesFallback = new Sprite[]
             {
-                LoadSprite("BepInEx/plugins/NewFirearms/", "Resources/bulletEmpty"),
-                LoadSprite("BepInEx/plugins/NewFirearms/", "Resources/bulletCasing"),
-                LoadSprite("BepInEx/plugins/NewFirearms/", "Resources/bulletRound"),
+                LoadSprite(Plugin.ContentRoot, "Resources/bulletEmpty"),
+                LoadSprite(Plugin.ContentRoot, "Resources/bulletCasing"),
+                LoadSprite(Plugin.ContentRoot, "Resources/bulletRound"),
             };
             playerDamageFallback = new PlayerDamage
             {
@@ -142,11 +142,11 @@ namespace NewFirearms
         private static ConfigValidation CreateValidation(string folder)
             => new ConfigValidation(folder, key => sprites != null && sprites.ContainsKey(key) ||
                 reimporting && key.StartsWith("COPY__", StringComparison.Ordinal) &&
-                File.Exists(Path.Combine("BepInEx/plugins/NewFirearms", key.Substring(6) + ".png")));
+                File.Exists(Path.Combine(Plugin.ContentRoot, key.Substring(6) + ".png")));
 
         private static void LoadConfigs<T>(string category, string fileName, Action<string, string, T> load)
         {
-            string directory = Path.Combine("BepInEx/plugins/NewFirearms", category);
+            string directory = Path.Combine(Plugin.ContentRoot, category);
             if (!Directory.Exists(directory))
             {
                 UnityEngine.Debug.LogWarning($"[NewFirearms] Content directory '{directory}' does not exist.");
@@ -303,7 +303,7 @@ namespace NewFirearms
                 {
                     string handPath = "Resources/minigameGrab" + prop.minigame.grabType;
                     prop.minigame.grabHandSprite = sprites.TryGetValue("COPY__" + handPath, out Sprite handSprite)
-                        ? handSprite : LoadConfigSprite("BepInEx/plugins/NewFirearms/", handPath, "minigame.grabType");
+                        ? handSprite : LoadConfigSprite(Plugin.ContentRoot, handPath, "minigame.grabType");
                 }
 
                 if (!string.IsNullOrEmpty(prop.minigame.sliderBackPath))
@@ -718,13 +718,13 @@ namespace NewFirearms
                 if (sprites.TryGetValue(path, out Sprite sprite))
                     return sprite;
                 if (reimporting)
-                    return LoadSprite("BepInEx/plugins/NewFirearms", path.Substring(6), ppu);
+                    return LoadSprite(Plugin.ContentRoot, path.Substring(6), ppu);
                 throw new Exception($"[NewFirearms] {path} refer to non-existing asset! Did you got the loading order wrong?");
             }
 
             path = Path.Combine(baseFolder, path);
             Sprite result = TextureToSprite(LoadTexture(path), ppu);
-            string cacheKey = "COPY__" + path.Substring(28).Replace("\\", "/");
+            string cacheKey = "COPY__" + Path.GetRelativePath(Plugin.ContentRoot, path).Replace("\\", "/");
             sprites[cacheKey] = result;
             return result;
         }

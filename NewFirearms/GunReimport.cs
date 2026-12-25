@@ -46,7 +46,7 @@ namespace NewFirearms
                 return;
             }
 
-            string folder = Path.Combine("BepInEx/plugins/NewFirearms/Guns", id);
+            string folder = Path.Combine(Plugin.ContentRoot, "Guns", id);
             try
             {
                 var next = JsonConvert.DeserializeObject<GunJson>(File.ReadAllText(Path.Combine(folder, "gun.json")));

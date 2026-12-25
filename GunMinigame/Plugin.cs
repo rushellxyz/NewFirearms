@@ -17,6 +17,7 @@ namespace GunMinigame
     [BepInPlugin("com.rushellxyz.gunminigame", "Gun Minigame", "1.0.3")]
     public class Plugin : BaseUnityPlugin
     {
+        public static string ContentRoot { get; set; }
         public static bool standalone = false;
         public static bool useMinigame = true;
         internal const string WindowToggleBind = "gunminigame.togglewindow";
@@ -38,16 +39,20 @@ namespace GunMinigame
 
         void Awake()
         {
+            string standaloneRoot = ContentPaths.Resolve(Info.Location, "GunMinigame");
+            // NewFirearms supplies its own root on startup, even when installed separately.
+            ContentRoot = ContentPaths.Resolve(Info.Location, "NewFirearms");
             if (BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey("com.rushellxyz.newfirearms") ||
                 Directory.GetFiles(Paths.PluginPath, "NewFirearms.dll", SearchOption.AllDirectories).Length != 0)
                 Logger.LogInfo("NewFirearms.dll detected, running in api-only mode");
-       else if (File.Exists(Path.Combine(Paths.PluginPath, "GunMinigame-ApiOnlyMode")))
+            else if (File.Exists(ContentPaths.Resolve(Info.Location, "GunMinigame-ApiOnlyMode")))
                 Logger.LogInfo("GunMinigame-ApiOnlyMode detected, running in api-only mode");
-       else if (!Directory.Exists(Path.Combine(Paths.PluginPath, "GunMinigame")))
-                Logger.LogInfo("GunMinigame/ not detected, running in api-only mode");
-       else {
-                Logger.LogInfo("Running in standalone mode");
-                PrepareStandaloneMode();
+            else if (!Directory.Exists(standaloneRoot))
+                Logger.LogInfo($"Missing {standaloneRoot}, running in api-only mode");
+            else
+            {
+                Logger.LogInfo($"Running in standalone mode from {standaloneRoot}");
+                PrepareStandaloneMode(standaloneRoot);
             }
             var harmony = new Harmony("com.rushellxyz.gunminigame");
             harmony.PatchAll();
@@ -80,8 +85,7 @@ namespace GunMinigame
         }
 
         internal static Sprite LoadResource(string name)
-            => LoadSprite(Path.Combine(Paths.PluginPath, standalone ? "GunMinigame" : "NewFirearms",
-                "Resources", name + ".png"));
+            => LoadSprite(Path.Combine(ContentRoot, "Resources", name + ".png"));
 
         public static bool IsMarksman(Body body)
             => GetPlayerSpecies(body) == PlayerSpecies.Milky ||
@@ -89,11 +93,11 @@ namespace GunMinigame
                  WorldGeneration.runSettings.TryGetValue("gunminigame.alwaysmarksman", out var value) &&
                  value is bool alwaysMarksman && alwaysMarksman);
 
-        private void PrepareStandaloneMode()
+        private void PrepareStandaloneMode(string root)
         {
-            string root = Path.Combine(Paths.PluginPath, "GunMinigame");
             StandaloneContent.Load(root, path => LoadSprite(path), message => Logger.LogWarning(message));
             standalone = StandaloneContent.Guns.Count != 0;
+            if (standalone) ContentRoot = root;
             Logger.LogInfo("Standalone minigames loaded: " + StandaloneContent.Guns.Count);
             MinigameManager.bulletToShow = (mag) => {
                 AmmoScript ass = mag.GetComponent<AmmoScript>();
