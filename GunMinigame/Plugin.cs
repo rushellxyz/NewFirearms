@@ -70,6 +70,24 @@ namespace GunMinigame
             RunSettings.presets[4].presetValues.Add("gunminigame.alwaysmarksman", false);
         }
 
+        private void Start()
+        {
+            // Together 5.5.11 can load settings in Awake before our DefaultSettings patch.
+            // Wait for all plugins to register their defaults, then restore saved bindings.
+            if (Settings.settings == null) return;
+            if (!Settings.settings.Exists(setting => setting.name == WindowToggleBind))
+            {
+                Logger.LogInfo("Settings loaded before GunMinigame. Reloading registered game settings.");
+                Settings.LoadSettings();
+            }
+
+            var toggle = Settings.settings?.Find(setting => setting.name == WindowToggleBind) as SettingKeybind;
+            if (toggle == null)
+                Logger.LogWarning("Gun minigame window keybind is missing from game settings.");
+            else if (KeyBinds.GetBind(WindowToggleBind) != toggle.value)
+                KeyBinds.CacheBind(toggle);
+        }
+
         public static Sprite LoadSprite(string path, float ppu=8.0f)
         {
             byte[] fileData = File.ReadAllBytes(path);
