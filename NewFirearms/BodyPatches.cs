@@ -23,7 +23,7 @@ namespace NewFirearms
             {
                 if (GunMinigame.MinigameManager.IsAnyGameUIOpen()) return false;
                 rshGun.Shoot(__instance);
-                if (__instance == PlayerCamera.main.body && Input.GetKey(Plugin.fireBothKey))
+                if (__instance == PlayerCamera.main.body && Plugin.FireBothHeld)
                     __instance.GetItem(1 - __instance.handSlot)?.GetComponent<RshGun>()?.Shoot(__instance);
             }
             return false;

@@ -21,7 +21,8 @@ namespace NewFirearms
     {
         internal static string ContentRoot { get; private set; }
         public static SettingsJson sett;
-        internal static KeyCode fireBothKey = KeyCode.Mouse4;
+        private const string FireBothBind = "newfirearms.fireboth";
+        internal static bool FireBothHeld => Input.GetKey(KeyBinds.GetBind(FireBothBind));
         public static List<Recipe> recipes;
         public static List<string> milkyGuns;
         public static List<string> milkyMags;
@@ -53,6 +54,7 @@ namespace NewFirearms
             nativeClientCompatibilityAvailable = togetherMpAvailable && VanillaClientNetwork.CanInstall();
             NewDescentsCompatibility.Enabled = BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey("net.jimmyking.newdescents");
 
+            GunMinigame.GunKeybinds.Register(FireBothBind, KeyCode.Mouse4);
             var harmony = new Harmony("com.rushellxyz.newfirearms");
             harmony.PatchAll();
 

@@ -20,7 +20,6 @@ namespace GunMinigame
         public static string ContentRoot { get; set; }
         public static bool standalone = false;
         public static bool useMinigame = true;
-        internal const string WindowToggleBind = "gunminigame.togglewindow";
 
         public static PlayerSpecies GetPlayerSpecies()
             => GetPlayerSpecies(PlayerCamera.main != null ? PlayerCamera.main.body : null);
@@ -70,23 +69,8 @@ namespace GunMinigame
             RunSettings.presets[4].presetValues.Add("gunminigame.alwaysmarksman", false);
         }
 
-        private void Start()
-        {
-            // Together 5.5.11 can load settings in Awake before our DefaultSettings patch.
-            // Wait for all plugins to register their defaults, then restore saved bindings.
-            if (Settings.settings == null) return;
-            if (!Settings.settings.Exists(setting => setting.name == WindowToggleBind))
-            {
-                Logger.LogInfo("Settings loaded before GunMinigame. Reloading registered game settings.");
-                Settings.LoadSettings();
-            }
-
-            var toggle = Settings.settings?.Find(setting => setting.name == WindowToggleBind) as SettingKeybind;
-            if (toggle == null)
-                Logger.LogWarning("Gun minigame window keybind is missing from game settings.");
-            else if (KeyBinds.GetBind(WindowToggleBind) != toggle.value)
-                KeyBinds.CacheBind(toggle);
-        }
+        // All plugin Awake methods have registered their controls by this point.
+        private void Start() => GunKeybinds.Restore();
 
         public static Sprite LoadSprite(string path, float ppu=8.0f)
         {
@@ -137,10 +121,6 @@ namespace GunMinigame
     {
         static void Postfix(ref List<Setting> __result)
         {
-            if (!__result.Exists(setting => setting.name == "marksmanrack"))
-                __result.Add(new SettingKeybind { name = "marksmanrack", value = KeyCode.E, category = Setting.SettingCategory.Input });
-            if (!__result.Exists(setting => setting.name == "marksmanunload"))
-                __result.Add(new SettingKeybind { name = "marksmanunload", value = KeyCode.G, category = Setting.SettingCategory.Input });
             __result.Add(new SettingBool
             {
                 name = "gunminigame.useminigame",
@@ -151,12 +131,7 @@ namespace GunMinigame
                 },
                 category = Setting.SettingCategory.Game,
             });
-            __result.Add(new SettingKeybind
-            {
-                name = Plugin.WindowToggleBind,
-                value = KeyCode.H,
-                category = Setting.SettingCategory.Input,
-            });
+            GunKeybinds.AddDefaults(__result);
         }
     }
 

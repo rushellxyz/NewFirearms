@@ -138,7 +138,7 @@ namespace NewFirearms
             {
                 if (currentlyShooting && (!Input.GetKey(KeyBinds.GetBind("attack")) ||
                     PlayerCamera.main.body.GetItem(PlayerCamera.main.body.handSlot) != it &&
-                    (!Input.GetKey(Plugin.fireBothKey) || PlayerCamera.main.body.GetItem(PlayerCamera.main.body.handSlot)?.GetComponent<RshGun>() == null)))
+                    (!Plugin.FireBothHeld || PlayerCamera.main.body.GetItem(PlayerCamera.main.body.handSlot)?.GetComponent<RshGun>() == null)))
                 {
                     RequestHostIfClient(5);
                     currentlyShooting = false;

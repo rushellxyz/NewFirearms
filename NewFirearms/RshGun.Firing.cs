@@ -113,7 +113,7 @@ namespace NewFirearms
                 return;
             }
             if (shooter == PlayerCamera.main.body && (!Input.GetKey(KeyBinds.GetBind("attack")) ||
-                shooter.GetItem(shooter.handSlot) != it && (!Input.GetKey(Plugin.fireBothKey) ||
+                shooter.GetItem(shooter.handSlot) != it && (!Plugin.FireBothHeld ||
                     shooter.GetItem(shooter.handSlot)?.GetComponent<RshGun>() == null)))
             {
                 StopFiring();

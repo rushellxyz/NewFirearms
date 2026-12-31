@@ -1024,7 +1024,7 @@ namespace GunMinigame
                 ReleaseSliderPull();
                 return;
             }
-            if (!IsAnyGameUIOpen() && Input.GetKeyDown(KeyBinds.GetBind(Plugin.WindowToggleBind)))
+            if (!IsAnyGameUIOpen() && Input.GetKeyDown(KeyBinds.GetBind(GunKeybinds.ToggleWindow)))
                 HideShow();
 
             Item it = PlayerCamera.main.body.GetItem(PlayerCamera.main.body.handSlot);

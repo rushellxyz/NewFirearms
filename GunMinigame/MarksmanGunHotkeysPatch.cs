@@ -43,9 +43,9 @@ namespace GunMinigame
                 return;
 
             bool milky = Plugin.GetPlayerSpecies(__instance.body) == PlayerSpecies.Milky;
-            if ((!milky || !nativeRackHotkey) && Input.GetKeyDown(KeyBinds.GetBind("marksmanrack")))
+            if ((!milky || !nativeRackHotkey) && Input.GetKeyDown(KeyBinds.GetBind(GunKeybinds.Rack)))
                 RackHotkey(__instance);
-            if ((!milky || !nativeUnloadHotkey) && Input.GetKeyDown(KeyBinds.GetBind("marksmanunload")))
+            if ((!milky || !nativeUnloadHotkey) && Input.GetKeyDown(KeyBinds.GetBind(GunKeybinds.Unload)))
                 UnloadHotkey(__instance);
         }
 
